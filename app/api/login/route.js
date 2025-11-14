@@ -1,10 +1,11 @@
+// app/api/login/route.js
 import dbConnect from "@/lib/mongodb";
 import mongoose from "mongoose";
-import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
 
 const UserSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
-  password: { type: String, required: true }, // ⚠️ لاحقاً استعمل bcrypt
+  password: { type: String, required: true },
 });
 
 const User = mongoose.models.User || mongoose.model("User", UserSchema);
@@ -17,39 +18,36 @@ export async function POST(req) {
     const { username, password } = body || {};
 
     if (!username || !password) {
-      return new Response(JSON.stringify({ error: "Username/Password required" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      });
+      return NextResponse.json({ error: "Username/Password required" }, { status: 400 });
     }
 
     const user = await User.findOne({ username, password });
 
     if (!user) {
-      return new Response(JSON.stringify({ error: "Invalid username or password" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      });
+      return NextResponse.json({ error: "Invalid username or password" }, { status: 401 });
     }
 
-    // ✅ لازم await هنا
-    const cookieStore = await cookies();
-    cookieStore.set("loggedIn", "true", {
+    // 🔑 الرد مع الكوكيز
+    const res = NextResponse.json({ success: true });
+
+    res.cookies.set("loggedIn", "true", {
       httpOnly: true,
       path: "/",
       maxAge: 60 * 60, // ساعة
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
     });
 
-    return new Response(JSON.stringify({ success: true }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
+    res.cookies.set(
+      "portal_user",
+      encodeURIComponent(JSON.stringify({ username: user.username })),
+      {
+        httpOnly: true,
+        path: "/",
+        maxAge: 60 * 60,
+      }
+    );
+
+    return res;
   } catch (err) {
-    return new Response(JSON.stringify({ error: err.message || "Server error" }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
+    return NextResponse.json({ error: err.message || "Server error" }, { status: 500 });
   }
 }

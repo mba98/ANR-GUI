@@ -18,7 +18,10 @@ export function middleware(req) {
   return NextResponse.next();
 }
 
-// حدد المسارات اللي يشتغل عليها
+// middleware.ts
 export const config = {
-  matcher: ["/((?!_next|api|favicon.ico).*)"],
+  matcher: [
+    // استثني api وملفات Next
+    "/((?!api|_next/static|_next/image|favicon.ico).*)",
+  ],
 };

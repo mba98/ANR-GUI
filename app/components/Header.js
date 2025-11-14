@@ -33,11 +33,14 @@ export default function Header() {
           </span>
         </div>
 
-        {/* وسط: العنوان */}
-        <div className="flex justify-center items-center gap-3 whitespace-nowrap text-indigo-600 font-extrabold text-2xl drop-shadow-sm">
-          <FaHome className="text-2xl" />
-          <span className={rubik.className}>المنزل الحديث</span>
-        </div>
+      {/* وسط: الشعار بدل العنوان */}
+<div className="flex justify-center items-center">
+  <img 
+    src="/MHLogo.png" 
+    alt="المنزل الحديث" 
+    className="h-12 w-auto drop-shadow-sm"
+  />
+</div>
 
         {/* يمين: فراغ للموازنة */}
         <div></div>

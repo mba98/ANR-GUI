@@ -1,3 +1,4 @@
+// app/login/page.js
 "use client";
 
 import { motion } from "framer-motion";
